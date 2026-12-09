@@ -1,7 +1,4 @@
+# Gerado por scripts/ambiente.py — não edite à mão.
 namespace: dev
 resources:
   - namespace.yaml
-  - ../../apps/luza-users/base
-images:
-  - name: <acr>.azurecr.io/luza-users
-    newTag: <sha>
