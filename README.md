@@ -63,17 +63,12 @@ src/luza_users/
 As dependências só apontam para dentro; o `lint-imports` quebra o CI se alguém violar.
 Decisões em [`docs/adr/`](docs/adr/); revisão inicial em [`docs/revisao-arquitetura-v1.md`](docs/revisao-arquitetura-v1.md).
 
-## Deploy no budo-lab (AKS + Flux)
+## Deploy no Azure (AKS + Flux)
 
-Segue a skill `deploy-azure-aks-gitops`. Este repositório no GitHub é a fonte do código e do CI; o
-deploy continua pelo Azure DevOps (`gitops` no projeto `harness`).
-
-1. Build e push: `az acr build -r $ACR -t luza-users:$(git rev-parse --short HEAD) .`
-2. Copie `gitops/apps/luza-users/` para o repositório `gitops` e inclua
-   `../../apps/luza-users/base` em `envs/<amb>/kustomization.yaml` (os arquivos de `gitops/envs/`
-   aqui são modelo). Troque `<acr>` e `<sha>`.
-3. Commit em `main` para dev e hml; prd só por PR na branch `prd`.
-4. Verifique com `kubectl -n dev rollout status deploy/luza-users` e `curl http://$IP/health/ready`.
+CI e CD no GitHub Actions, GitOps com Flux lendo `gitops/` deste repositório. dev é automático a cada push
+em `main`; hml e prd pelo workflow **Promover** (prd só por PR aprovado). Provisionamento, rollback e custos
+em [`docs/operacao/deploy.md`](docs/operacao/deploy.md); decisão em
+[ADR-003](docs/adr/ADR-003-cicd-github-actions-e-flux.md).
 
 Limites: 1 réplica e alguns segundos fora do ar a cada deploy ([ADR-001](docs/adr/ADR-001-sqlite-em-disco-do-aks.md)).
 Não remova `pvc.yaml` do git sem exportar o CSV antes: o disco vai junto.
@@ -83,4 +78,5 @@ Não remova `pvc.yaml` do git sem exportar o CSV antes: o disco vai junto.
 - OpenTelemetry, junto com a stack Grafana do harness.
 - Migrações versionadas na primeira mudança de schema.
 - Varredura da imagem (Trivy ou Microsoft Defender for Containers no ACR).
+- Ingress único (um IP para os três ambientes) e deploy canary em prd.
 - Teste de contrato quando o primeiro sistema consumir a API.
