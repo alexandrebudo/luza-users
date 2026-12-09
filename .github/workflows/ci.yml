@@ -22,7 +22,7 @@ jobs:
       - name: Teste de arquitetura (ARQ-07)
         run: lint-imports
       - name: Testes de unidade, integração e API
-        run: pytest --cov=timesheet_usuarios --cov-report=term-missing --cov-fail-under=90
+        run: pytest --cov=luza_users --cov-report=term-missing --cov-fail-under=90
       - name: Vulnerabilidades nas dependências
         run: pip-audit --skip-editable
 
@@ -43,10 +43,10 @@ jobs:
     needs: qualidade
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t timesheet-usuarios:ci .
+      - run: docker build -t luza-users:ci .
       - name: Smoke (não root, raiz somente leitura)
         run: |
-          docker run -d --name tu --read-only --tmpfs /tmp -v tu-dados:/data -p 8080:8080 timesheet-usuarios:ci
+          docker run -d --name tu --read-only --tmpfs /tmp -v tu-dados:/data -p 8080:8080 luza-users:ci
           for i in $(seq 1 30); do curl -fsS localhost:8080/health/ready && break; sleep 1; done
           test "$(docker exec tu id -u)" = "10001"
           curl -fsS -X POST localhost:8080/api/v1/usuarios -H 'Content-Type: application/json' \

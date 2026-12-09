@@ -1,9 +1,9 @@
 """Casos de uso do cadastro (ARQ-02: orquestram; regras ficam no domínio)."""
 
-from timesheet_usuarios.aplicacao.relogio import Relogio
-from timesheet_usuarios.dominio.erros import UsuarioNaoEncontrado
-from timesheet_usuarios.dominio.repositorio import FiltroUsuarios, RepositorioUsuarios
-from timesheet_usuarios.dominio.usuario import DadosCadastrais, Usuario
+from luza_users.aplicacao.relogio import Relogio
+from luza_users.dominio.erros import UsuarioNaoEncontrado
+from luza_users.dominio.repositorio import FiltroUsuarios, RepositorioUsuarios
+from luza_users.dominio.usuario import DadosCadastrais, Usuario
 
 
 class ServicoUsuarios:

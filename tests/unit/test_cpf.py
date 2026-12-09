@@ -1,7 +1,7 @@
 import pytest
 
-from timesheet_usuarios.dominio.cpf import Cpf
-from timesheet_usuarios.dominio.erros import DadoInvalido
+from luza_users.dominio.cpf import Cpf
+from luza_users.dominio.erros import DadoInvalido
 
 
 @pytest.mark.parametrize("entrada", ["529.982.247-25", "52998224725", " 529 982 247 25 "])

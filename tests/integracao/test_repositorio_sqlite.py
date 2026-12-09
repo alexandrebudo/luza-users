@@ -4,12 +4,12 @@ from datetime import UTC, datetime
 
 import pytest
 
+from luza_users.dominio.cpf import Cpf
+from luza_users.dominio.erros import ConflitoDeVersao, UsuarioDuplicado
+from luza_users.dominio.repositorio import FiltroUsuarios
+from luza_users.dominio.usuario import Status, Usuario
+from luza_users.infraestrutura.repositorio_sqlite import RepositorioSqlite
 from tests.apoio import CPF_VALIDO_2, CPF_VALIDO_3, dados
-from timesheet_usuarios.dominio.cpf import Cpf
-from timesheet_usuarios.dominio.erros import ConflitoDeVersao, UsuarioDuplicado
-from timesheet_usuarios.dominio.repositorio import FiltroUsuarios
-from timesheet_usuarios.dominio.usuario import Status, Usuario
-from timesheet_usuarios.infraestrutura.repositorio_sqlite import RepositorioSqlite
 
 T0 = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 T1 = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)

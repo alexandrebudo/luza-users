@@ -6,8 +6,8 @@ from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 
-from timesheet_usuarios.dominio.cpf import Cpf
-from timesheet_usuarios.dominio.erros import DadoInvalido
+from luza_users.dominio.cpf import Cpf
+from luza_users.dominio.erros import DadoInvalido
 
 _MATRICULA = re.compile(r"^[A-Za-z0-9._-]{1,20}$")
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")

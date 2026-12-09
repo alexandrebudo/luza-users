@@ -3,9 +3,9 @@
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
-from timesheet_usuarios.dominio.cpf import Cpf
-from timesheet_usuarios.dominio.erros import ConflitoDeVersao, UsuarioDuplicado
-from timesheet_usuarios.dominio.usuario import DadosCadastrais
+from luza_users.dominio.cpf import Cpf
+from luza_users.dominio.erros import ConflitoDeVersao, UsuarioDuplicado
+from luza_users.dominio.usuario import DadosCadastrais
 
 CPF_VALIDO = "529.982.247-25"
 CPF_VALIDO_2 = "111.444.777-35"

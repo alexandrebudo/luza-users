@@ -3,9 +3,9 @@ from decimal import Decimal
 
 import pytest
 
+from luza_users.dominio.erros import DadoInvalido
+from luza_users.dominio.usuario import Usuario
 from tests.apoio import dados
-from timesheet_usuarios.dominio.erros import DadoInvalido
-from timesheet_usuarios.dominio.usuario import Usuario
 
 AGORA = datetime(2026, 12, 1, tzinfo=UTC)
 

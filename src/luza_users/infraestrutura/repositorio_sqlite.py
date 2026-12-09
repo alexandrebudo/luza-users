@@ -6,10 +6,10 @@ from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 
-from timesheet_usuarios.dominio.cpf import Cpf
-from timesheet_usuarios.dominio.erros import ConflitoDeVersao, UsuarioDuplicado
-from timesheet_usuarios.dominio.repositorio import FiltroUsuarios
-from timesheet_usuarios.dominio.usuario import DadosCadastrais, Status, TipoContratacao, Usuario
+from luza_users.dominio.cpf import Cpf
+from luza_users.dominio.erros import ConflitoDeVersao, UsuarioDuplicado
+from luza_users.dominio.repositorio import FiltroUsuarios
+from luza_users.dominio.usuario import DadosCadastrais, Status, TipoContratacao, Usuario
 
 _DDL = """
 CREATE TABLE IF NOT EXISTS usuarios (

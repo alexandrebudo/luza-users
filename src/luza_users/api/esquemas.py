@@ -5,8 +5,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from timesheet_usuarios.dominio.cpf import Cpf
-from timesheet_usuarios.dominio.usuario import DadosCadastrais, Status, TipoContratacao, Usuario
+from luza_users.dominio.cpf import Cpf
+from luza_users.dominio.usuario import DadosCadastrais, Status, TipoContratacao, Usuario
 
 
 class _Cadastrais(BaseModel):

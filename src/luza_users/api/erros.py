@@ -7,7 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from timesheet_usuarios.dominio.erros import ConflitoDeVersao, DadoInvalido, UsuarioDuplicado, UsuarioNaoEncontrado
+from luza_users.dominio.erros import ConflitoDeVersao, DadoInvalido, UsuarioDuplicado, UsuarioNaoEncontrado
 
 log = logging.getLogger(__name__)
 TIPO = "https://luza.com.br/problemas/"

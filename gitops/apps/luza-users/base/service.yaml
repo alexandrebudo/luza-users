@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service
-metadata: {name: timesheet-usuarios}
+metadata: {name: luza-users}
 spec:
   type: LoadBalancer               # IP público pago (DEP-02)
-  selector: {app: timesheet-usuarios}
+  selector: {app: luza-users}
   ports: [{port: 80, targetPort: 8080}]

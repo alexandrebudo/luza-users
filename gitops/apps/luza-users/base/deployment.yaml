@@ -1,20 +1,20 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: timesheet-usuarios
-  labels: {app: timesheet-usuarios}
+  name: luza-users
+  labels: {app: luza-users}
 spec:
   replicas: 1                      # SQLite em disco RWO: uma réplica só (ADR-001)
   strategy: {type: Recreate}       # libera o disco antes do novo pod subir
-  selector: {matchLabels: {app: timesheet-usuarios}}
+  selector: {matchLabels: {app: luza-users}}
   template:
-    metadata: {labels: {app: timesheet-usuarios}}
+    metadata: {labels: {app: luza-users}}
     spec:
       terminationGracePeriodSeconds: 30
       securityContext: {runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001}
       containers:
-        - name: timesheet-usuarios
-          image: <acr>.azurecr.io/timesheet-usuarios:placeholder
+        - name: luza-users
+          image: <acr>.azurecr.io/luza-users:placeholder
           ports: [{containerPort: 8080}]
           env:
             - {name: DB_PATH, value: /data/usuarios.db}
@@ -29,4 +29,4 @@ spec:
             limits: {cpu: 250m, memory: 256Mi}
       volumes:
         - name: dados
-          persistentVolumeClaim: {claimName: timesheet-usuarios-dados}
+          persistentVolumeClaim: {claimName: luza-users-dados}

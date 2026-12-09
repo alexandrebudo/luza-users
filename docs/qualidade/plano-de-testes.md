@@ -1,4 +1,4 @@
-# Plano de testes — timesheet-usuarios
+# Plano de testes — luza-users
 
 Responsável: Uncle · Data: 2026-12-09
 

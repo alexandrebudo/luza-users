@@ -8,4 +8,4 @@ RUN pip install --no-cache-dir . \
 USER 10001
 EXPOSE 8080
 # uvicorn trata SIGTERM com encerramento gracioso (RES-06)
-CMD ["uvicorn", "timesheet_usuarios.principal:app", "--factory", "--host", "0.0.0.0", "--port", "8080", "--no-access-log", "--timeout-graceful-shutdown", "20"]
+CMD ["uvicorn", "luza_users.principal:app", "--factory", "--host", "0.0.0.0", "--port", "8080", "--no-access-log", "--timeout-graceful-shutdown", "20"]

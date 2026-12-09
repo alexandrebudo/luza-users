@@ -1,7 +1,7 @@
 namespace: dev
 resources:
   - namespace.yaml
-  - ../../apps/timesheet-usuarios/base
+  - ../../apps/luza-users/base
 images:
-  - name: <acr>.azurecr.io/timesheet-usuarios
+  - name: <acr>.azurecr.io/luza-users
     newTag: <sha>

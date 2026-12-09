@@ -1,7 +1,7 @@
 [project]
-name = "timesheet-usuarios"
+name = "luza-users"
 version = "1.1.0"
-description = "Cadastro de usuários do Timesheet (PSA): tela web + API REST"
+description = "Cadastro de usuários da LUZA (base do Timesheet/PSA): tela web + API REST"
 requires-python = ">=3.12"
 dependencies = [
   "fastapi==0.166.0",
@@ -27,7 +27,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-timesheet_usuarios = ["api/static/*"]
+luza_users = ["api/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -45,21 +45,21 @@ ignore = ["S101", "S608", "B008"]  # assert em testes; SQL montado só com nomes
 
 # ARQ-07: teste de arquitetura. Dependências só apontam para dentro.
 [tool.importlinter]
-root_package = "timesheet_usuarios"
+root_package = "luza_users"
 include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "Camadas: principal > api | infraestrutura > aplicacao > dominio"
 type = "layers"
 layers = [
-  "timesheet_usuarios.principal",
-  "timesheet_usuarios.api | timesheet_usuarios.infraestrutura",
-  "timesheet_usuarios.aplicacao",
-  "timesheet_usuarios.dominio",
+  "luza_users.principal",
+  "luza_users.api | luza_users.infraestrutura",
+  "luza_users.aplicacao",
+  "luza_users.dominio",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Domínio e aplicação não conhecem frameworks nem banco (ARQ-01)"
 type = "forbidden"
-source_modules = ["timesheet_usuarios.dominio", "timesheet_usuarios.aplicacao"]
+source_modules = ["luza_users.dominio", "luza_users.aplicacao"]
 forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlite3", "uvicorn"]

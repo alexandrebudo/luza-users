@@ -1,6 +1,6 @@
-# timesheet-usuarios
+# luza-users
 
-Cadastro de usuários do Timesheet (PSA) da LUZA: tela web e API REST para outros sistemas consumirem.
+Cadastro de usuários da LUZA, base do Timesheet (PSA): tela web e API REST para outros sistemas consumirem.
 Python 3.12, FastAPI e SQLite num disco do AKS. **Sem autenticação: só para lab e com dados fictícios
 ([ADR-002](docs/adr/ADR-002-api-sem-autenticacao.md)).**
 
@@ -9,7 +9,7 @@ Python 3.12, FastAPI e SQLite num disco do AKS. **Sem autenticação: só para l
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-DB_PATH=./usuarios.db uvicorn timesheet_usuarios.principal:app --factory --port 8080
+DB_PATH=./usuarios.db uvicorn luza_users.principal:app --factory --port 8080
 # tela: http://localhost:8080 · Swagger: http://localhost:8080/docs
 ```
 
@@ -52,7 +52,7 @@ projeto) · `senioridade` · `departamento` · `centro_custo` · `gestor_matricu
 ## Arquitetura
 
 ```
-src/timesheet_usuarios/
+src/luza_users/
   dominio/          entidade Usuario, value object Cpf, erros, porta RepositorioUsuarios
   aplicacao/        casos de uso (ServicoUsuarios) e porta Relogio
   infraestrutura/   adaptador SQLite, relógio do sistema, logs JSON
@@ -68,12 +68,12 @@ Decisões em [`docs/adr/`](docs/adr/); revisão inicial em [`docs/revisao-arquit
 Segue a skill `deploy-azure-aks-gitops`. Este repositório no GitHub é a fonte do código e do CI; o
 deploy continua pelo Azure DevOps (`gitops` no projeto `harness`).
 
-1. Build e push: `az acr build -r $ACR -t timesheet-usuarios:$(git rev-parse --short HEAD) .`
-2. Copie `gitops/apps/timesheet-usuarios/` para o repositório `gitops` e inclua
-   `../../apps/timesheet-usuarios/base` em `envs/<amb>/kustomization.yaml` (os arquivos de `gitops/envs/`
+1. Build e push: `az acr build -r $ACR -t luza-users:$(git rev-parse --short HEAD) .`
+2. Copie `gitops/apps/luza-users/` para o repositório `gitops` e inclua
+   `../../apps/luza-users/base` em `envs/<amb>/kustomization.yaml` (os arquivos de `gitops/envs/`
    aqui são modelo). Troque `<acr>` e `<sha>`.
 3. Commit em `main` para dev e hml; prd só por PR na branch `prd`.
-4. Verifique com `kubectl -n dev rollout status deploy/timesheet-usuarios` e `curl http://$IP/health/ready`.
+4. Verifique com `kubectl -n dev rollout status deploy/luza-users` e `curl http://$IP/health/ready`.
 
 Limites: 1 réplica e alguns segundos fora do ar a cada deploy ([ADR-001](docs/adr/ADR-001-sqlite-em-disco-do-aks.md)).
 Não remova `pvc.yaml` do git sem exportar o CSV antes: o disco vai junto.

@@ -10,10 +10,10 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, Query, Response
 from fastapi.responses import FileResponse, JSONResponse
 
-from timesheet_usuarios.api.esquemas import CAMPOS_CSV, UsuarioAlteracao, UsuarioCriacao, UsuarioSaida
-from timesheet_usuarios.aplicacao.servico_usuarios import ServicoUsuarios
-from timesheet_usuarios.dominio.repositorio import FiltroUsuarios
-from timesheet_usuarios.dominio.usuario import Status
+from luza_users.api.esquemas import CAMPOS_CSV, UsuarioAlteracao, UsuarioCriacao, UsuarioSaida
+from luza_users.aplicacao.servico_usuarios import ServicoUsuarios
+from luza_users.dominio.repositorio import FiltroUsuarios
+from luza_users.dominio.usuario import Status
 
 log = logging.getLogger(__name__)
 STATIC = Path(__file__).parent / "static"

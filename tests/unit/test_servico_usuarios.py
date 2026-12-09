@@ -1,10 +1,10 @@
 import pytest
 
+from luza_users.aplicacao.servico_usuarios import ServicoUsuarios
+from luza_users.dominio.cpf import Cpf
+from luza_users.dominio.erros import ConflitoDeVersao, UsuarioDuplicado, UsuarioNaoEncontrado
+from luza_users.dominio.repositorio import FiltroUsuarios
 from tests.apoio import CPF_VALIDO_2, RelogioFixo, RepositorioEmMemoria, dados
-from timesheet_usuarios.aplicacao.servico_usuarios import ServicoUsuarios
-from timesheet_usuarios.dominio.cpf import Cpf
-from timesheet_usuarios.dominio.erros import ConflitoDeVersao, UsuarioDuplicado, UsuarioNaoEncontrado
-from timesheet_usuarios.dominio.repositorio import FiltroUsuarios
 
 
 @pytest.fixture

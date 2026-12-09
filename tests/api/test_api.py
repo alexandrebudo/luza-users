@@ -5,8 +5,8 @@ import logging
 import pytest
 from fastapi.testclient import TestClient
 
+from luza_users.principal import criar_app
 from tests.apoio import CPF_VALIDO, CPF_VALIDO_2, RelogioFixo, corpo_api
-from timesheet_usuarios.principal import criar_app
 
 URL = "/api/v1/usuarios"
 PROBLEMA = "application/problem+json"

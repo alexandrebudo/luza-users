@@ -3,7 +3,7 @@
 import re
 from dataclasses import dataclass
 
-from timesheet_usuarios.dominio.erros import DadoInvalido
+from luza_users.dominio.erros import DadoInvalido
 
 
 def _digitos_verificadores_conferem(cpf: str) -> bool:

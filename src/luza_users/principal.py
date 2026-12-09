@@ -8,15 +8,15 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 
-from timesheet_usuarios.api.erros import registrar_tratadores
-from timesheet_usuarios.api.rotas import criar_rotas
-from timesheet_usuarios.aplicacao.relogio import Relogio
-from timesheet_usuarios.aplicacao.servico_usuarios import ServicoUsuarios
-from timesheet_usuarios.infraestrutura.logs import configurar_logs
-from timesheet_usuarios.infraestrutura.relogio_sistema import RelogioSistema
-from timesheet_usuarios.infraestrutura.repositorio_sqlite import RepositorioSqlite
+from luza_users.api.erros import registrar_tratadores
+from luza_users.api.rotas import criar_rotas
+from luza_users.aplicacao.relogio import Relogio
+from luza_users.aplicacao.servico_usuarios import ServicoUsuarios
+from luza_users.infraestrutura.logs import configurar_logs
+from luza_users.infraestrutura.relogio_sistema import RelogioSistema
+from luza_users.infraestrutura.repositorio_sqlite import RepositorioSqlite
 
-log = logging.getLogger("timesheet_usuarios.http")
+log = logging.getLogger("luza_users.http")
 
 
 def criar_app(caminho_banco: str | None = None, relogio: Relogio | None = None) -> FastAPI:
@@ -31,10 +31,10 @@ def criar_app(caminho_banco: str | None = None, relogio: Relogio | None = None) 
         log.info("serviço encerrado")
 
     app = FastAPI(
-        title="Timesheet — Cadastro de Usuários",
+        title="LUZA — Cadastro de Usuários",
         version="1.1.0",
         lifespan=ciclo_de_vida,
-        description="Cadastro de colaboradores do Timesheet (PSA). Sem autenticação: ver ADR-002.",
+        description="Cadastro de colaboradores da LUZA, base do Timesheet (PSA). Sem autenticação: ver ADR-002.",
     )
     registrar_tratadores(app)
     app.include_router(criar_rotas(servico, repositorio.verificar))

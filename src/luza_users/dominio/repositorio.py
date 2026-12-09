@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Protocol
 
-from timesheet_usuarios.dominio.usuario import Status, Usuario
+from luza_users.dominio.usuario import Status, Usuario
 
 
 @dataclass(frozen=True)

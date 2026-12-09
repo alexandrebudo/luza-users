@@ -27,7 +27,7 @@ def base_url(tmp_path_factory):
     porta = _porta_livre()
     env = {**os.environ, "DB_PATH": str(tmp_path_factory.mktemp("e2e") / "e2e.db"), "LOG_LEVEL": "WARNING"}
     proc = subprocess.Popen(  # noqa: S603
-        [sys.executable, "-m", "uvicorn", "timesheet_usuarios.principal:app", "--factory", "--port", str(porta)],
+        [sys.executable, "-m", "uvicorn", "luza_users.principal:app", "--factory", "--port", str(porta)],
         env=env,
     )
     url = f"http://127.0.0.1:{porta}"
