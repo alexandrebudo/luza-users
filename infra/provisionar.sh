@@ -26,6 +26,19 @@ done
 az account show >/dev/null || { echo "Rode 'az login' antes."; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "Rode 'gh auth login' antes."; exit 1; }
 
+log "Preparando a CLI e a assinatura (extensões e provedores)"
+az config set extension.use_dynamic_install=yes_without_prompt extension.dynamic_install_allow_preview=false -o none
+for ext in k8s-configuration k8s-extension; do
+  az extension add --name "$ext" --upgrade --yes -o none
+done
+for ns in Microsoft.ContainerService Microsoft.ContainerRegistry Microsoft.KubernetesConfiguration Microsoft.Kubernetes; do
+  estado=$(az provider show -n "$ns" --query registrationState -o tsv 2>/dev/null || echo NotRegistered)
+  if [[ "$estado" != "Registered" ]]; then
+    echo "Registrando o provedor $ns (pode levar alguns minutos)..."
+    az provider register -n "$ns" --wait -o none
+  fi
+done
+
 SUB_ID=$(az account show --query id -o tsv)
 TENANT_ID=$(az account show --query tenantId -o tsv)
 SUB_NOME=$(az account show --query name -o tsv)
