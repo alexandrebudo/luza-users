@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timesheet — Cadastro de Usuários</title>
+<style>
+  :root { --tinta:#1f2933; --suave:#616e7c; --linha:#d9e2ec; --fundo:#f5f7fa; --acento:#0b6e4f; --erro:#b42318; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--tinta); background:var(--fundo); }
+  header { padding:16px 24px; background:#fff; border-bottom:1px solid var(--linha); display:flex; justify-content:space-between; align-items:center; }
+  header h1 { font-size:18px; margin:0; }
+  header a { color:var(--acento); margin-left:16px; text-decoration:none; }
+  main { display:grid; grid-template-columns: 420px 1fr; gap:24px; padding:24px; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } }
+  section { background:#fff; border:1px solid var(--linha); border-radius:8px; padding:20px; }
+  h2 { font-size:15px; margin:0 0 16px; }
+  .grade { display:grid; grid-template-columns:1fr 1fr; gap:10px 12px; }
+  .grade .cheia { grid-column: 1 / -1; }
+  label { display:block; font-size:12px; color:var(--suave); margin-bottom:3px; }
+  input, select { width:100%; padding:7px 9px; border:1px solid var(--linha); border-radius:6px; font:inherit; background:#fff; }
+  input:focus, select:focus { outline:2px solid var(--acento); outline-offset:-1px; }
+  .acoes { display:flex; gap:8px; margin-top:16px; }
+  button { padding:8px 14px; border-radius:6px; border:1px solid var(--linha); background:#fff; font:inherit; cursor:pointer; }
+  button.primario { background:var(--acento); border-color:var(--acento); color:#fff; }
+  button.perigo { color:var(--erro); }
+  #msg { margin-top:12px; min-height:20px; }
+  #msg.erro { color:var(--erro); } #msg.ok { color:var(--acento); }
+  .filtros { display:flex; gap:8px; margin-bottom:12px; }
+  .filtros input { flex:1; } .filtros select { width:140px; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--linha); white-space:nowrap; }
+  th { font-size:12px; color:var(--suave); font-weight:600; }
+  tbody tr { cursor:pointer; } tbody tr:hover { background:var(--fundo); }
+  .tag { font-size:12px; padding:2px 8px; border-radius:10px; background:#e3f8ef; color:var(--acento); }
+  .tag.Inativo { background:#fee4e2; color:var(--erro); } .tag.Afastado { background:#fef0c7; color:#93370d; }
+  .rolagem { overflow-x:auto; }
+  .total { color:var(--suave); font-size:12px; margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Timesheet · Cadastro de Usuários</h1>
+  <nav><a href="/docs" target="_blank">API (Swagger)</a><a href="/api/v1/usuarios.csv">Exportar CSV</a></nav>
+</header>
+<main>
+  <section>
+    <h2 id="tituloForm">Novo usuário</h2>
+    <form id="form" autocomplete="off">
+      <div class="grade">
+        <div><label>Matrícula *</label><input name="matricula" required></div>
+        <div><label>Status</label><select name="status"><option>Ativo</option><option>Inativo</option><option>Afastado</option></select></div>
+        <div class="cheia"><label>Nome completo *</label><input name="nome_completo" required></div>
+        <div><label>CPF *</label><input name="cpf" required placeholder="000.000.000-00"></div>
+        <div><label>Telefone</label><input name="telefone" placeholder="(11) 90000-0000"></div>
+        <div class="cheia"><label>E-mail *</label><input name="email" type="email" required></div>
+        <div><label>Cargo *</label><input name="cargo" required placeholder="Analista de Sistemas"></div>
+        <div><label>Função *</label><input name="funcao" required placeholder="Desenvolvedor Back-end"></div>
+        <div><label>Senioridade</label><select name="senioridade"><option value=""></option><option>Júnior</option><option>Pleno</option><option>Sênior</option><option>Especialista</option><option>Gestor</option></select></div>
+        <div><label>Departamento</label><input name="departamento"></div>
+        <div><label>Centro de custo</label><input name="centro_custo"></div>
+        <div><label>Matrícula do gestor</label><input name="gestor_matricula"></div>
+        <div><label>Tipo de contratação</label><select name="tipo_contratacao"><option>CLT</option><option>PJ</option><option>Estágio</option><option>Temporário</option><option>Terceiro</option></select></div>
+        <div><label>Jornada semanal (h)</label><input name="jornada_semanal_horas" type="number" step="0.5" value="40"></div>
+        <div><label>Data de admissão</label><input name="data_admissao" type="date"></div>
+        <div><label>Data de desligamento</label><input name="data_desligamento" type="date"></div>
+        <div><label>Custo/hora (R$)</label><input name="custo_hora" type="number" step="0.01"></div>
+        <div><label>Valor/hora venda (R$)</label><input name="valor_hora_venda" type="number" step="0.01"></div>
+        <div class="cheia"><label>Localidade</label><input name="localidade" placeholder="São Paulo/SP"></div>
+      </div>
+      <div class="acoes">
+        <button type="submit" class="primario">Salvar</button>
+        <button type="button" id="novo">Limpar</button>
+        <button type="button" id="excluir" class="perigo" hidden>Excluir</button>
+      </div>
+      <div id="msg"></div>
+    </form>
+  </section>
+  <section>
+    <h2>Usuários</h2>
+    <div class="filtros">
+      <input id="busca" placeholder="Buscar por nome, matrícula ou e-mail">
+      <select id="fStatus"><option value="">Todos</option><option>Ativo</option><option>Inativo</option><option>Afastado</option></select>
+    </div>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Matrícula</th><th>Nome</th><th>Cargo</th><th>Função</th><th>Departamento</th><th>Contratação</th><th>Status</th></tr></thead>
+        <tbody id="lista"></tbody>
+      </table>
+    </div>
+    <div class="total" id="total"></div>
+  </section>
+</main>
+<script>
+const API = "/api/v1/usuarios";
+const form = document.getElementById("form");
+const msg = document.getElementById("msg");
+let editando = null;
+let versao = null;
+
+function aviso(texto, tipo) { msg.textContent = texto; msg.className = tipo; }
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function mascaraCpf(c) { return c && c.length === 11 ? c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : c; }
+
+async function carregar() {
+  const p = new URLSearchParams();
+  const b = document.getElementById("busca").value.trim(); if (b) p.set("busca", b);
+  const s = document.getElementById("fStatus").value; if (s) p.set("status", s);
+  const r = await fetch(API + "?" + p);
+  const dados = await r.json();
+  document.getElementById("lista").innerHTML = dados.map(u => `
+    <tr data-m="${esc(u.matricula)}"><td>${esc(u.matricula)}</td><td>${esc(u.nome_completo)}</td><td>${esc(u.cargo)}</td>
+    <td>${esc(u.funcao)}</td><td>${esc(u.departamento)}</td><td>${esc(u.tipo_contratacao)}</td>
+    <td><span class="tag ${esc(u.status)}">${esc(u.status)}</span></td></tr>`).join("");
+  document.getElementById("total").textContent = `${dados.length} usuário(s)`;
+}
+
+function limpar() {
+  form.reset(); editando = null; versao = null; form.matricula.disabled = false;
+  document.getElementById("tituloForm").textContent = "Novo usuário";
+  document.getElementById("excluir").hidden = true; aviso("", "");
+}
+
+async function editar(m) {
+  const r = await fetch(`${API}/${encodeURIComponent(m)}`); if (!r.ok) return;
+  const u = await r.json(); limpar(); editando = m; versao = u.versao;
+  for (const [k, v] of Object.entries(u)) if (form[k]) form[k].value = k === "cpf" ? mascaraCpf(v) : (v ?? "");
+  form.matricula.disabled = true;
+  document.getElementById("tituloForm").textContent = `Editar ${u.nome_completo}`;
+  document.getElementById("excluir").hidden = false;
+}
+
+function erroLegivel(p) {
+  if (Array.isArray(p.erros) && p.erros.length) return p.erros.map(e => `${e.campo}: ${e.motivo.replace("Value error, ", "")}`).join(" · ");
+  return p.detail || "Erro ao salvar";
+}
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const corpo = {};
+  for (const el of form.elements) {
+    if (!el.name || el.disabled) continue;
+    let v = el.value.trim();
+    if (v === "") { if (!["matricula"].includes(el.name)) corpo[el.name] = null; continue; }
+    if (el.type === "number") v = Number(v);
+    corpo[el.name] = v;
+  }
+  if (corpo.jornada_semanal_horas == null) corpo.jornada_semanal_horas = 40;
+  if (editando) corpo.versao = versao;
+  const r = await fetch(editando ? `${API}/${encodeURIComponent(editando)}` : API, {
+    method: editando ? "PUT" : "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(corpo)
+  });
+  const res = await r.json();
+  if (!r.ok) return aviso(erroLegivel(res), "erro");
+  aviso("Salvo.", "ok"); await carregar(); await editar(res.matricula); aviso("Salvo.", "ok");
+});
+
+document.getElementById("excluir").onclick = async () => {
+  if (!editando || !confirm(`Excluir o usuário ${editando}?`)) return;
+  const r = await fetch(`${API}/${encodeURIComponent(editando)}`, {method: "DELETE"});
+  if (r.ok) { limpar(); carregar(); aviso("Excluído.", "ok"); }
+};
+document.getElementById("novo").onclick = limpar;
+document.getElementById("lista").onclick = e => { const tr = e.target.closest("tr"); if (tr) editar(tr.dataset.m); };
+let t; document.getElementById("busca").oninput = () => { clearTimeout(t); t = setTimeout(carregar, 250); };
+document.getElementById("fStatus").onchange = carregar;
+carregar();
+</script>
+</body>
+</html>
