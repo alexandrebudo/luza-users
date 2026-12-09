@@ -1,0 +1,65 @@
+[project]
+name = "timesheet-usuarios"
+version = "1.1.0"
+description = "Cadastro de usuários do Timesheet (PSA): tela web + API REST"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi==0.166.0",
+  "uvicorn[standard]==0.56.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest==9.2.0",
+  "pytest-cov==7.1.0",
+  "httpx==0.29.0",
+  "ruff==0.17.6",
+  "import-linter==2.17",
+  "pip-audit==2.10.1",
+  "playwright==1.65.3",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+timesheet_usuarios = ["api/static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["e2e: testes ponta a ponta com navegador (Playwright)"]
+addopts = "-m 'not e2e'"
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
+ignore = ["S101", "S608", "B008"]  # assert em testes; SQL montado só com nomes de coluna fixos; Depends() padrão do FastAPI
+
+# ARQ-07: teste de arquitetura. Dependências só apontam para dentro.
+[tool.importlinter]
+root_package = "timesheet_usuarios"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Camadas: principal > api | infraestrutura > aplicacao > dominio"
+type = "layers"
+layers = [
+  "timesheet_usuarios.principal",
+  "timesheet_usuarios.api | timesheet_usuarios.infraestrutura",
+  "timesheet_usuarios.aplicacao",
+  "timesheet_usuarios.dominio",
+]
+
+[[tool.importlinter.contracts]]
+name = "Domínio e aplicação não conhecem frameworks nem banco (ARQ-01)"
+type = "forbidden"
+source_modules = ["timesheet_usuarios.dominio", "timesheet_usuarios.aplicacao"]
+forbidden_modules = ["fastapi", "starlette", "pydantic", "sqlite3", "uvicorn"]
