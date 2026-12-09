@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: timesheet-usuarios
+  labels: {app: timesheet-usuarios}
+spec:
+  replicas: 1                      # SQLite em disco RWO: uma réplica só (ADR-001)
+  strategy: {type: Recreate}       # libera o disco antes do novo pod subir
+  selector: {matchLabels: {app: timesheet-usuarios}}
+  template:
+    metadata: {labels: {app: timesheet-usuarios}}
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001}
+      containers:
+        - name: timesheet-usuarios
+          image: <acr>.azurecr.io/timesheet-usuarios:placeholder
+          ports: [{containerPort: 8080}]
+          env:
+            - {name: DB_PATH, value: /data/usuarios.db}
+            - {name: LOG_LEVEL, value: INFO}
+          volumeMounts: [{name: dados, mountPath: /data}]
+          readinessProbe: {httpGet: {path: /health/ready, port: 8080}, periodSeconds: 5}
+          livenessProbe: {httpGet: {path: /health/live, port: 8080}, periodSeconds: 10}
+          lifecycle: {preStop: {sleep: {seconds: 5}}}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          resources:
+            requests: {cpu: 50m, memory: 96Mi}
+            limits: {cpu: 250m, memory: 256Mi}
+      volumes:
+        - name: dados
+          persistentVolumeClaim: {claimName: timesheet-usuarios-dados}

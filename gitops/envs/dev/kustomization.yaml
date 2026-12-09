@@ -1,0 +1,7 @@
+namespace: dev
+resources:
+  - namespace.yaml
+  - ../../apps/timesheet-usuarios/base
+images:
+  - name: <acr>.azurecr.io/timesheet-usuarios
+    newTag: <sha>
