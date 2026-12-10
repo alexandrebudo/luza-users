@@ -15,7 +15,7 @@ _spec.loader.exec_module(ambiente)
 
 def test_ambiente_vazio_tem_so_o_namespace():
     texto = ambiente.conteudo("hml")
-    assert "namespace: hml" in texto and "luza-users/base" not in texto and "newTag" not in texto
+    assert "namespace: luza-users-hml" in texto and "luza-users/base" not in texto and "newTag" not in texto
 
 
 def test_ambiente_publicado_aponta_imagem_do_acr_na_tag():
@@ -23,6 +23,13 @@ def test_ambiente_publicado_aponta_imagem_do_acr_na_tag():
     assert "../../apps/luza-users/base" in texto
     assert "newName: acrbudolab42.azurecr.io/luza-users" in texto
     assert "newTag: 3cc1b5c" in texto
+    assert "namespace: luza-users-dev" in texto
+    assert "value: nginx-dev" in texto  # ingress compartilhado do ambiente (ADR-004)
+
+
+def test_cada_ambiente_usa_o_proprio_ingress():
+    for amb in ("dev", "hml", "prd"):
+        assert f"value: nginx-{amb}" in ambiente.conteudo(amb, "acrbudolab42", "3cc1b5c")
 
 
 @pytest.mark.parametrize(
@@ -77,6 +84,8 @@ def test_manifestos_renderizam_com_versao_publicada(tmp_path, amb):
     (destino / "envs" / amb / "kustomization.yaml").write_text(ambiente.conteudo(amb, "acrbudolab42", "3cc1b5c"))
     cmd = ["kustomize", "build"] if shutil.which("kustomize") else ["kubectl", "kustomize"]
     saida = subprocess.run([*cmd, str(destino / "envs" / amb)], capture_output=True, text=True, check=True).stdout  # noqa: S603
-    assert f"namespace: {amb}" in saida
+    assert f"namespace: luza-users-{amb}" in saida
     assert "image: acrbudolab42.azurecr.io/luza-users:3cc1b5c" in saida
     assert "kind: PersistentVolumeClaim" in saida and "runAsNonRoot: true" in saida
+    assert f"ingressClassName: nginx-{amb}" in saida and "path: /usuarios(/|$)(.*)" in saida
+    assert "type: LoadBalancer" not in saida  # IP só no ingress compartilhado

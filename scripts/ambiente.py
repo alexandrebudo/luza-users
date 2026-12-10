@@ -3,6 +3,8 @@
 
 Uso:
   ambiente.py gerar <dev|hml|prd>                      só o namespace (ambiente vazio)
+Cada ambiente vira o namespace luza-users-<ambiente> e usa o ingress compartilhado nginx-<ambiente>
+(um IP por ambiente para todos os serviços da LUZA; ver ADR-004).
   ambiente.py gerar <dev|hml|prd> --acr NOME --tag SHA  namespace + luza-users na versão SHA
   ambiente.py tag <dev|hml|prd>                         imprime a tag publicada (vazio se nenhuma)
 
@@ -16,6 +18,17 @@ from pathlib import Path
 
 AMBIENTES = ("dev", "hml", "prd")
 RAIZ = Path(__file__).resolve().parent.parent / "gitops" / "envs"
+APP = "luza-users"
+
+
+def namespace(ambiente: str) -> str:
+    return f"{APP}-{ambiente}"
+
+
+def classe_ingress(ambiente: str) -> str:
+    return f"nginx-{ambiente}"
+
+
 _ACR = re.compile(r"^[a-z0-9]{5,50}$")
 _TAG = re.compile(r"^[0-9a-f]{7,40}$")
 
@@ -27,7 +40,7 @@ def conteudo(ambiente: str, acr: str | None = None, tag: str | None = None) -> s
         raise ValueError("informe --acr e --tag juntos")
     linhas = [
         "# Gerado por scripts/ambiente.py — não edite à mão.",
-        f"namespace: {ambiente}",
+        f"namespace: {namespace(ambiente)}",
         "resources:",
         "  - namespace.yaml",
     ]
@@ -37,11 +50,17 @@ def conteudo(ambiente: str, acr: str | None = None, tag: str | None = None) -> s
         if not _TAG.match(tag):
             raise ValueError(f"tag inválida (esperado SHA do git): {tag}")
         linhas += [
-            "  - ../../apps/luza-users/base",
+            f"  - ../../apps/{APP}/base",
             "images:",
-            "  - name: luza-users",
-            f"    newName: {acr}.azurecr.io/luza-users",
+            f"  - name: {APP}",
+            f"    newName: {acr}.azurecr.io/{APP}",
             f"    newTag: {tag}",
+            "patches:",
+            f"  - target: {{kind: Ingress, name: {APP}}}",
+            "    patch: |-",
+            "      - op: replace",
+            "        path: /spec/ingressClassName",
+            f"        value: {classe_ingress(ambiente)}",
         ]
     return "\n".join(linhas) + "\n"
 

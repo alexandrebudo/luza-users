@@ -234,3 +234,26 @@ def test_logs_nao_contem_cpf_email_nem_nome(c, caplog):
     texto = caplog.text + " ".join(str(r.__dict__) for r in caplog.records)
     for pii in ("52998224725", CPF_VALIDO, "maria@luza.com.br", "Maria da Silva"):
         assert pii not in texto
+
+
+def test_swagger_atras_do_ingress_usa_o_prefixo(tmp_path):
+    """Com root path /usuarios (UVICORN_ROOT_PATH no ingress), o Swagger busca /usuarios/openapi.json (ADR-004)."""
+    from fastapi.testclient import TestClient
+
+    from luza_users.principal import criar_app
+
+    with TestClient(criar_app(str(tmp_path / "prefixo.db")), root_path="/usuarios") as c:
+        r = c.get("/docs")
+        assert r.status_code == 200 and "/usuarios/openapi.json" in r.text
+        assert c.get("/api/v1/usuarios").status_code == 200
+
+
+def test_tela_nao_usa_caminhos_absolutos():
+    """A tela funciona na raiz e sob /usuarios: nenhum href, src ou fetch pode começar com "/"."""
+    import re
+    from pathlib import Path
+
+    html = (Path(__file__).resolve().parents[2] / "src/luza_users/api/static/index.html").read_text()
+    assert not re.findall(r"""(?:href|src)=["']/(?!/)""", html)
+    assert not re.findall(r"""fetch\(\s*["'`]/""", html)
+    assert "location.pathname" in html

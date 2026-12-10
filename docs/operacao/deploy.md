@@ -45,12 +45,19 @@ de release. Revise, aprove e mescle. O workflow **Verificar prd** roda em seguid
 
 ## Endereços
 
-Cada ambiente tem um IP público próprio, mostrado no resumo do workflow. Também dá para ver com:
+Cada ambiente tem **um IP público compartilhado** pelos serviços da LUZA (ingress `nginx-<amb>`, ADR-004).
+O luza-users fica em `/usuarios`, o Timesheet em `/` e o cadastro de projetos em `/projetos`.
+O endereço aparece no resumo do workflow. Também dá para ver com:
 
 ```bash
 az aks get-credentials -g rg-budo-lab-shared -n aks-budo-lab
-kubectl -n dev get svc luza-users     # EXTERNAL-IP → http://<ip>  (site), /docs (Swagger), /api/v1/usuarios
+kubectl -n luza-users-dev get ingress luza-users   # ADDRESS → http://<ip>/usuarios/ (tela),
+                                                   # /usuarios/docs (Swagger), /usuarios/api/v1/usuarios
 ```
+
+**Pré-requisito:** a plataforma de ingress do budo-lab (controladores `nginx-dev`, `nginx-hml`, `nginx-prd`)
+é provisionada pelo repositório `luza-timesheet` (`infra/provisionar-plataforma.sh`). Sem ela, o ingress fica
+sem IP e a verificação falha com "ingress sem IP público".
 
 ## Rollback
 
@@ -61,13 +68,13 @@ kubectl -n dev get svc luza-users     # EXTERNAL-IP → http://<ip>  (site), /do
 
 ## Custos (DEP-10)
 
-O AKS cobra enquanto estiver ligado, e cada ambiente publicado tem um IP público.
+O AKS cobra enquanto estiver ligado, e cada ambiente tem um IP público (compartilhado entre os serviços).
 Fim do dia: `az aks stop -g rg-budo-lab-shared -n aks-budo-lab`. Retomar: `az aks start ...`
 (depois de ligar, o Flux reaplica sozinho; os dados ficam no disco).
 
 ## Checklist manual por release em hml (Uncle)
 
-- [ ] M1: site abre pelo IP e o Swagger em `/docs` lista as rotas
+- [ ] M1: a tela abre em `http://<ip>/usuarios/` e o Swagger em `/usuarios/docs` lista as rotas
 - [ ] M2: cadastrar um usuário, `az aks stop` e `az aks start`, e o usuário continua lá
 - [ ] M3: exportar CSV e abrir no Excel com acentos corretos
 
