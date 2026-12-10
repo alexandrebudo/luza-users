@@ -179,6 +179,8 @@ gh api -X PUT "repos/$REPO/actions/permissions/workflow" \
 cat <<EOF
 
 Pronto. Próximos passos:
+  0. A plataforma de ingress (um IP por ambiente) vem do luza-timesheet: rode lá
+     infra/provisionar-plataforma.sh, se ainda não rodou. Sem ela, o ingress fica sem IP (ADR-004).
   1. Faça um push em main (ou rode o workflow "CD" manualmente): dev é publicado e verificado.
   2. Actions → "Promover" → destino hml.
   3. Actions → "Promover" → destino prd → aprove e mescle o PR de release.

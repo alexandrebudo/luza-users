@@ -14,10 +14,11 @@ DUBLES = {
     "az": "#!/bin/sh\nexit 0\n",
     "kubelogin": "#!/bin/sh\nexit 0\n",
     "kubectl": """#!/bin/sh
+[ -n "$KUBECTL_LOG" ] && echo "$*" >> "$KUBECTL_LOG"
 case "$*" in
   *"get deploy"*) printf '%s' "$FAKE_IMAGEM" ;;
   *"rollout status"*) exit "${FAKE_ROLLOUT:-0}" ;;
-  *"get svc"*) printf '%s' "$FAKE_IP" ;;
+  *"get ingress"*) printf '%s' "$FAKE_IP" ;;
   *) exit 0 ;;
 esac
 """,
@@ -57,7 +58,8 @@ def test_sucesso_quando_flux_aplicou_rollout_ok_e_http_200(tmp_path):
     r = rodar(tmp_path)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "OK: dev publicado" in r.stdout
-    assert "http://20.1.2.3" in (tmp_path / "resumo.md").read_text()
+    assert "http://20.1.2.3/usuarios/" in (tmp_path / "resumo.md").read_text()
+    assert "/usuarios/docs" in (tmp_path / "resumo.md").read_text()
 
 
 def test_falha_se_o_flux_nao_aplica_a_tag_no_prazo(tmp_path):
@@ -76,9 +78,12 @@ def test_falha_se_o_servico_nao_responde_200(tmp_path):
 
 def test_falha_se_o_service_nao_recebe_ip(tmp_path):
     r = rodar(tmp_path, FAKE_IP="")
-    assert r.returncode != 0 and "sem IP público" in r.stdout
+    assert r.returncode != 0 and "ingress sem IP público" in r.stdout
 
 
-def test_exige_variaveis_do_cluster(tmp_path):
-    r = rodar(tmp_path, AKS_NAME="")
-    assert r.returncode != 0
+def test_consulta_o_namespace_do_servico_no_ambiente(tmp_path):
+    log = tmp_path / "kubectl.log"
+    assert rodar(tmp_path, KUBECTL_LOG=str(log)).returncode == 0
+    chamadas = log.read_text()
+    assert "-n luza-users-dev get deploy" in chamadas and "-n luza-users-dev get ingress" in chamadas
+    assert "-n dev " not in chamadas

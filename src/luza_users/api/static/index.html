@@ -41,7 +41,7 @@
 <body>
 <header>
   <h1>LUZA · Cadastro de Usuários</h1>
-  <nav><a href="/docs" target="_blank">API (Swagger)</a><a href="/api/v1/usuarios.csv">Exportar CSV</a></nav>
+  <nav><a id="link-docs" href="docs" target="_blank">API (Swagger)</a><a id="link-csv" href="api/v1/usuarios.csv">Exportar CSV</a></nav>
 </header>
 <main>
   <section>
@@ -92,7 +92,11 @@
   </section>
 </main>
 <script>
-const API = "/api/v1/usuarios";
+// A página pode estar na raiz (/) ou atrás do ingress (/usuarios): todos os caminhos partem de BASE.
+const BASE = location.pathname.replace(/\/+$/, "");
+const API = BASE + "/api/v1/usuarios";
+document.getElementById("link-docs").href = BASE + "/docs";
+document.getElementById("link-csv").href = API + ".csv";
 const form = document.getElementById("form");
 const msg = document.getElementById("msg");
 let editando = null;

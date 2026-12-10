@@ -1,4 +1,4 @@
 # Gerado por scripts/ambiente.py — não edite à mão.
-namespace: dev
+namespace: luza-users-dev
 resources:
   - namespace.yaml
