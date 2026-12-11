@@ -12,7 +12,7 @@ set -euo pipefail
 RG="${RG:-rg-budo-lab-shared}"
 LOC="${LOC:-brazilsouth}"
 AKS="${AKS:-aks-budo-lab}"
-VM_SIZE="${VM_SIZE:-Standard_B2s}"
+VM_SIZE="${VM_SIZE:-Standard_D2als_v6}"   # 2 vCPU, 4 GiB (B2s não é liberado em assinaturas novas no brazilsouth)
 REPO="${REPO:-alexandrebudo/luza-users}"
 APP_NAME="${APP_NAME:-gh-luza-users}"
 TAGS=(solucao=budo-lab ambiente=shared dono=alexandre gerenciado-por=humano custo=lab)
