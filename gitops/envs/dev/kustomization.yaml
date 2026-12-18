@@ -2,3 +2,8 @@
 namespace: dev
 resources:
   - namespace.yaml
+  - ../../apps/luza-users/base
+images:
+  - name: luza-users
+    newName: acrbudolab25.azurecr.io/luza-users
+    newTag: 9119272
