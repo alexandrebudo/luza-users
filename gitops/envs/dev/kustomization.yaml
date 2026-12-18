@@ -6,4 +6,4 @@ resources:
 images:
   - name: luza-users
     newName: acrbudolab25.azurecr.io/luza-users
-    newTag: 9119272
+    newTag: e28c097
