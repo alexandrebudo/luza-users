@@ -132,15 +132,22 @@ fi
 existe az ad sp show --id "$APP_ID" || az ad sp create --id "$APP_ID" -o none
 SP_ID=$(az ad sp show --id "$APP_ID" --query id -o tsv)
 
+# O GitHub pode apresentar o repositório por nome ou por nome@id (formato novo, imutável): registra os dois.
+OWNER_ID=$(gh api "repos/$REPO" --jq .owner.id)
+REPO_ID=$(gh api "repos/$REPO" --jq .id)
+SUJEITO_ID="repo:${REPO%%/*}@${OWNER_ID}/${REPO##*/}@${REPO_ID}"
 for AMB in dev hml prd; do
-  if ! az ad app federated-credential list --id "$APP_ID" --query "[?name=='github-$AMB']" -o tsv | grep -q .; then
-    az ad app federated-credential create --id "$APP_ID" --parameters "{
-      \"name\": \"github-$AMB\",
-      \"issuer\": \"https://token.actions.githubusercontent.com\",
-      \"subject\": \"repo:$REPO:environment:$AMB\",
-      \"audiences\": [\"api://AzureADTokenExchange\"]
-    }" -o none
-  fi
+  for par in "github-$AMB|repo:$REPO:environment:$AMB" "github-$AMB-id|$SUJEITO_ID:environment:$AMB"; do
+    NOME_FC="${par%%|*}"; SUJEITO="${par##*|}"
+    if ! az ad app federated-credential list --id "$APP_ID" --query "[?name=='$NOME_FC']" -o tsv | grep -q .; then
+      az ad app federated-credential create --id "$APP_ID" --parameters "{
+        \"name\": \"$NOME_FC\",
+        \"issuer\": \"https://token.actions.githubusercontent.com\",
+        \"subject\": \"$SUJEITO\",
+        \"audiences\": [\"api://AzureADTokenExchange\"]
+      }" -o none
+    fi
+  done
 done
 
 log "Papéis da identidade (privilégio mínimo)"
