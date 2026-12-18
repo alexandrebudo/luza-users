@@ -139,7 +139,8 @@ SUJEITO_ID="repo:${REPO%%/*}@${OWNER_ID}/${REPO##*/}@${REPO_ID}"
 for AMB in dev hml prd; do
   for par in "github-$AMB|repo:$REPO:environment:$AMB" "github-$AMB-id|$SUJEITO_ID:environment:$AMB"; do
     NOME_FC="${par%%|*}"; SUJEITO="${par##*|}"
-    if ! az ad app federated-credential list --id "$APP_ID" --query "[?name=='$NOME_FC']" -o tsv | grep -q .; then
+    JA_EXISTE=$(az ad app federated-credential list --id "$APP_ID" --query "[?name=='$NOME_FC'].name" -o tsv)
+    if [[ -z "$JA_EXISTE" ]]; then
       az ad app federated-credential create --id "$APP_ID" --parameters "{
         \"name\": \"$NOME_FC\",
         \"issuer\": \"https://token.actions.githubusercontent.com\",
