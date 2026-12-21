@@ -43,6 +43,9 @@ src = ["src", "tests"]
 select = ["E", "F", "W", "I", "B", "UP", "S", "BLE"]
 ignore = ["S101", "S608", "B008"]  # assert em testes; SQL montado só com nomes de coluna fixos; Depends() padrão do FastAPI
 
+[tool.ruff.lint.per-file-ignores]
+"scripts/dados_sinteticos.py" = ["E501", "S311"]  # tabela de dados fictícios; sorteio sem uso criptográfico
+
 # ARQ-07: teste de arquitetura. Dependências só apontam para dentro.
 [tool.importlinter]
 root_package = "luza_users"
